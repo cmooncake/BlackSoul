@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "document": "教学技术文档.txt",
+  "document_version": "1.1",
+  "updated_date": "2026-11-26",
+  "objective": "Unity 2022.3.62f3c1 URP 完整单机类魂项目，联机作为可选扩展",
+  "editor_patch": "2022.3.62f3c1 selected; project_creation_pending",
+  "package_versions": "pending_2022.3_compatibility_validation",
+  "current_unit": "01",
+  "current_checkpoint": "指导创建3D（URP）工程：名称SoulsLearning，Location D:\\BlcakSoul；等待创建、工程版本和Console结果。",
+  "teaching_policy": {
+    "cycle": [
+      "讲解",
+      "预测",
+      "动手",
+      "观察",
+      "迁移验证"
+    ],
+    "questions_per_round": "2–4",
+    "advancement": "默认通过当前依赖门槛后推进；预览不计掌握",
+    "mastery_requires": [
+      "能解释职责与数据归属",
+      "能预测改动",
+      "能独立完成变式",
+      "必要运行验证有证据"
+    ]
+  },
+  "units": [
+    {
+      "id": "00",
+      "title": "建立共同地图与基础诊断",
+      "status": "mastered",
+      "evidence": [
+        "用户自述能独立编程，尚不熟悉Unity和游戏编程思维，能基本使用场景编辑功能。",
+        "能够依据生命数值已减少，优先定位数据到UI的更新链路，并提出通过改变生命值观察血条的验证思路。",
+        "迁移题：将满血禁止喝药的规则放在角色行为端，理解输入需要按上下文过滤。",
+        "迁移题：指出应在实际执行前检查精力，失败后不扣资源、不播放动作。",
+        "排错题：指出应检查通知到UI的链路，直接修改字段未刷新不能单独证明UI错误。"
+      ],
+      "misconceptions": [
+        "已纠正：输入过滤不能替代角色执行前校验。",
+        "已纠正：直接修改字段可能绕过UI通知。",
+        "待教学措辞补充：操作上下文不同于Unity Scene；背包UI还负责显示数据和提交请求。"
+      ],
+      "artifacts": [],
+      "verification": "conceptual_assessment_passed; no_runtime_test_required_for_unit_00",
+      "git_commit": null
+    },
+    {
+      "id": "01",
+      "title": "环境、工程和版本管理",
+      "status": "learning",
+      "evidence": [
+        "正确说明不同项目可使用不同编辑器版本，并独立管理兼容包版本。用户确认尚未安装Unity 6.3。"
+      ],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "02",
+      "title": "C# 与组件基础",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "03",
+      "title": "向量、时间与输入",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "04",
+      "title": "角色 Motor 与地面运动",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "05",
+      "title": "第三人称相机与模型导入",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "06",
+      "title": "动画与移动协作",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "07",
+      "title": "动作控制与翻滚",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "08",
+      "title": "物品定义、装备与第一把武器",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "09",
+      "title": "攻击、命中与伤害",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "10",
+      "title": "连击、取消与受击中断",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "11",
+      "title": "锁定与锁定移动",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "12",
+      "title": "基础敌人 AI 与导航",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "13",
+      "title": "防御、韧性与双角色动作",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "14",
+      "title": "交互、拾取与背包",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "15",
+      "title": "装备、属性与成长",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "16",
+      "title": "状态效果与消耗品",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "17",
+      "title": "弓箭与法术",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "18",
+      "title": "场景流程、HUD 与设置",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "19",
+      "title": "存档基础与稳定身份",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "20",
+      "title": "篝火、死亡与世界重置",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "21",
+      "title": "关卡交互与移动平台",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "22",
+      "title": "敌人变体与 Boss 遭遇",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "23",
+      "title": "战斗表现与资产整理",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "24",
+      "title": "性能、工具与排错",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "25",
+      "title": "完整构建与回归验收",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "26",
+      "title": "架构复盘与独立扩展",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "27",
+      "title": "跨模块掌握复核",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    },
+    {
+      "id": "28",
+      "title": "联机扩展评估，可选",
+      "status": "not_started",
+      "evidence": [],
+      "misconceptions": [],
+      "artifacts": [],
+      "verification": "not_run",
+      "git_commit": null
+    }
+  ],
+  "pending_questions": [
+    {
+      "id": "create_01",
+      "prompt": "工程创建后是否成功打开？Console是否有红色错误？"
+    },
+    {
+      "id": "create_02",
+      "prompt": "3D与3D（URP）的主要区别，是能否制作3D游戏，还是预配置的渲染管线？"
+    }
+  ],
+  "change_log": [
+    {
+      "date": "2026-11-26",
+      "change": "建立技术文档与29个单元；尚未实施工程或通过任何学习验收"
+    },
+    {
+      "date": "2026-11-26",
+      "change": "收到首次基础诊断；单元00进入学习中。已确认用户编程基础；输入与动作规则边界待补讲验证，尚无单元通过。"
+    },
+    {
+      "date": "2026-11-26",
+      "change": "单元00迁移题通过，记录概念掌握；开始单元01环境与工程概念，实际环境和构建仍待验证。"
+    },
+    {
+      "date": "2026-11-26",
+      "change": "用户选择本机2022.3.62f3c1，文档升至1.1；给出URP工程创建参数，尚未创建或验收。"
+    }
+  ]
+}

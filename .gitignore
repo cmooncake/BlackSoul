@@ -1,0 +1,50 @@
+# Unity-generated folders (at any project depth)
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+**/[Cc]rashReports/
+
+# IDE-generated files
+**/.vs/
+**/.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+
+# Local tools, credentials and machine-specific data
+.agents/
+.codex/
+.aws/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.keystore
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Unity local collaboration and generated diagnostics
+**/.plastic/
+**/sysinfo.txt
+**/crashlytics-build.properties
+
+# Downloaded third-party transcripts and excerpts remain local.
+# Keep source manifest and authored research notes under version control.
+/research/transcripts/
+/research/阅读证据选段.json

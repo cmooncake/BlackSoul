@@ -1,0 +1,904 @@
+Unity 黑魂复刻系列：全文阅读完成后的全系列梳理
+核对日期：2026-11-26
+
+一、阅读范围与证据边界
+原作者：Sebastian Graves。
+用户提供的搬运入口：https://www.bilibili.com/video/BV1Fu411r7W7/
+原作者完整播放列表：https://www.youtube.com/playlist?list=PLD_vBJjpCwJtrHIW1SS5_BNRk6KZJZ7_d
+已获取：介绍片 + EP.1–151，共152份英文字幕，所有文件均已保存到本目录的 transcripts 子目录。
+文本合计3,262,662字符；按字幕最后时间粗略估计约43.7小时，这不是逐视频播放器精确时长之和。
+152个视频ID与152份文本校验值均唯一。
+
+阅读进度：介绍片及 EP.1–151 的152份字幕已全部全文阅读，并按重构链整理笔记；不是只读标题或抽取选段。manifest.json 全部标为 full_transcript_read。
+证据边界：阅读依据为英文自动字幕，未逐帧观看全部视频，未获得和运行作者完整源码。约43.7小时是字幕末时间估算。字幕可能误写 bool、collider、ScriptableObject；只在画面中出现、作者未口述的代码仍需要画面/源码验证。下文区分作者演示、讲解留作扩展与研究判断，不能当作可编译源码审计。
+
+二、课程的实际定位
+介绍片明确主要面向有一定 Unity/C# 基础的学习者，不会对所有概念作入门解释。作者允许新手跟学，但建议重复观看和提问。这不是从变量、引用、生命周期讲起的零基础课。
+课程主要围绕类黑魂机制做功能实验、整合和多次重构。很多章节先实现一种示例，再要求学习者自行推广。不能把视频中演示了一种情况理解为所有情况已经完成。
+例如：EP.120只示范一种按键的缓冲；EP.139重点做翻滚取消，移动取消留作同模式扩展；EP.105先示范轻/重攻击倍率；EP.101展示防具抗性UI时也说明部分抗性尚未实现。
+B站入口与原列表范围不同：搬运页面的正课到EP.115；原列表后续还有EP.116–151。后续存档、效果重构和角色控制器替换会改变对前期结构的判断。
+
+三、从全系列看系统演进
+
+EP.1–7：输入、移动、相机与动作基础。
+InputHandler读取Input System动作；PlayerLocomotion负责相机相对移动；AnimatorHandler连接移动参数与动画；PlayerManager逐渐成为调度入口。早期使用Rigidbody和CapsuleCollider，相机手写跟随、旋转与碰撞；翻滚引入Root Motion与isInteracting门禁。EP.7使用悬浮胶囊加射线处理台阶、落地与坠落。
+注意：Input System在第一课就存在；不能把本教程描述成旧Input Manager教程。早期物理方案后来在EP.136替换。
+
+EP.8–16：物品数据、装备武器与近战第一版。
+Item/WeaponItem以ScriptableObject建立物品定义；角色背包保存当前左右手与快捷槽；WeaponSlot负责模型挂载；攻击逻辑决定播放哪个动作。动画事件开关武器伤害碰撞体、连击窗口和精力扣除；Animator层及Avatar Mask处理持武器姿态。玩家与敌人初期存在相似逻辑重复。
+连击并非单纯连续播放动画：有前一个攻击记录、是否允许连击的窗口、动作选择与命中窗口等多个协作部分。
+
+EP.17–29：交互、背包与锁定。
+Interactable基类及重写的交互方法用于拾取等行为；拾取更新背包并显示提示；UI通过格子与按钮操作装备。锁定包含候选目标检测、左右切换、相机朝向及锁定状态下移动方式变化。双手持握需要同时处理动画、左右手可用行为及收起武器挂点。
+锁定课引入CharacterManager公共父类，因此公共角色概念并非直到EP.71才出现。
+
+EP.30–38：敌人AI与战斗闭环第一版。
+先做视野、追击、攻击，再在EP.33–34整理为Idle/Pursue/CombatStance/Attack等状态；状态以组件组织。NavMesh负责路径信息，与动画Root Motion共同承担实际移动。随后添加伏击、敌人武器伤害、死亡、翻滚无敌和精力恢复。
+不要把“使用NavMesh”误读成完全让NavMeshAgent驱动角色，也不要把这里的AI状态机当成已经覆盖所有玩家动作的统一状态机。
+
+EP.39–57：法术、处决、资源和防御。
+SpellItem与具体治疗/投射法术区分尝试施法和成功释放；FP参与消耗。背刺/处决涉及两角色对位、动作配合、待结算伤害与动画时点。弹反、可处决状态、格挡与普通受伤不同。AI连击加入概率。宝箱、魂奖励、敌人血条、火球与喝药连接到既有动画和交互机制。
+这里很多效果依赖动画事件何时触发，后续受击打断和状态退出需要回头核对。
+
+EP.58–70：装备防御、环境交互与Boss。
+分部位装备替换模型并提供吸收/防御数据；幻影墙是环境交互示例。AI增加转身与侧移。Boss战含血条、进入战斗事件、雾门与阶段切换，阶段影响可选攻击。韧性综合装备与攻击时额外加成，并影响受击动作。
+“Boss阶段”与“所有Boss内容完整”不是同一结论；这是机制示例。
+
+EP.71–83：公共角色结构与动画扩展。
+EP.71–72把角色组件移到便于动画事件访问的同一GameObject层级，调整GetComponent路径、统一命名，扩充Character系列基类。
+EP.73–79增加武器拖尾、血液、中毒、投掷物、火伤和阵营。EP.80改用AnimatorOverrideController承载武器动画替换，减少每种武器都扩大Animator状态图的问题。EP.81安装Animation Rigging并用双骨IK约束手部；EP.82处理动作期间约束权重重置及初始化；EP.83按受击方向选择反应。
+类名带Manager只是教程命名习惯，不等于每个类都是全局单例。
+
+EP.84–92：弓箭促成物品行为抽象。
+弓箭包括持箭、拉弓、释放、弹药、投射物、手动瞄准、锁定与箭矢命中表现；弓模型动画与角色动画覆盖控制器是不同对象。
+EP.90–92把按武器类型分支的输入响应改成物品持有的ItemAction。ItemAction是ScriptableObject，通过PerformAction接收角色上下文，具体轻击、重击、瞄准、施法等分别实现。
+EP.90当时仍以PlayerManager为上下文；后面进阶AI阶段继续把动作改成CharacterManager可以共用。因此不要把第一版ItemAction直接视为最终共享角色行为结构。
+
+EP.93–108：成长、装备界面和战斗整理。
+升级界面区分预览值与确认后的实际属性，并计算魂成本。EP.96让相关组件更多通过角色Manager访问其他组件。随后补齐防具UI、物品属性面板、蓄力、音效、篝火基础、攻击伤害/精力倍率、防御击破及修复。
+EP.96集中组件引用能减少重复查找与参数数量，但仍是具体组件间调用，不能据此宣称实现了独立领域层、依赖注入或无耦合架构。
+EP.104的篝火课不能仅凭标题推导出完整休息、复活、敌人重置、存档闭环已全部实现。
+
+EP.109–121：更多AI共用能力与操作手感。
+以人形战斗风格细分AI，继续改造物品动作，使玩家和AI能调用共同机制；演示剑盾、弓手、打断、背刺/弹反/处决。加入部位伤害判定、友好幻影跟随与战斗、输入缓冲及巡逻。
+EP.120的示例是单个待执行输入的布尔标记和计时器：新输入清理旧排队标记，计时器有效期内反复映射为普通输入。它不是一个天然完备的命令队列；作者展示过缓冲时间过长造成一次输入多次攻击的情况，并提到可在执行后清除。后续实现需要明确消费语义，不能只靠把时间调短保证一次性执行。
+
+EP.122–125：JSON存档和世界状态。
+运行时角色数据转移到可序列化数据对象，再写JSON到Application.persistentDataPath；读取反向恢复。装备以ID查WorldItemDatabase，避免把场景对象当作存档实体。世界拾取点还需要独立ID与已拾取布尔状态，不能混淆物品定义ID和世界物件实例ID。字典以键/值列表转换接入序列化。
+这不是BinaryFormatter方案。关于JSON能保存的类型，字幕中的口头简化描述需对照Unity官方序列化规则重新讲解；不能直接照搬“只支持基础类型”或“Vector3绝对不能序列化”的泛化结论。
+存档版本迁移、损坏恢复、原子写入和完整世界恢复尚不能从这四课示例推导为已经覆盖。
+
+EP.126–135：把效果收敛到可复用处理入口。
+伤害修正、戒指、附魔和中毒推动效果系统出现。静态效果用于装备附加/移除；周期效果用于持续状态；即时效果用于伤害等一次性处理。效果有ID、实例或克隆和角色效果列表。
+EP.128明确讨论修改共享ScriptableObject数据的影响，并创建效果克隆。后续设计必须区分配置资源与每个角色的运行时状态。
+EP.134–135将普通伤害与格挡伤害分别集中到效果处理，组织计算、方向、声音、受击/死亡、精力和韧性等逻辑。早期直接分散在多个Stats/Collider里的结算代码已不能作为最终样板。
+
+EP.136–140：更换移动控制器并补动作窗口。
+EP.136把主动移动从Rigidbody方案改为CharacterController，抽出共享CharacterLocomotionManager，使用CheckSphere地面检测、自行累计重力速度和Controller.Move；动作位移从Animator.deltaPosition转交给Controller.Move，并处理deltaRotation。
+这不代表彻底不再有Rigidbody：该课后面又要求保留/加回Kinematic Rigidbody供碰撞设置使用；关键是移动职责变化。
+角色移动从早期FixedUpdate安排调整到Update；EP.137继续恢复坠落/落地动画及冲刺精力处理。EP.138加入负重与不同翻滚等级，并修正AI Root Motion相关逻辑。EP.139开放翻滚取消窗口，EP.140制作升降梯。
+CharacterController属于成熟的不同控制方案，不能简单称为“比Rigidbody更新的技术”；适用性来自控制需求。
+
+EP.141–151：联机改造及实际终点。
+教程在EP.141使用当时Netcode for GameObjects 1.0.2，并使用ParrelSync辅助多实例测试。新增菜单、网络生成，区分本地角色的输入、相机与UI所有权。后续同步位置、动画、武器ID、防具ID、伤害与格挡、弓箭状态及射击。
+这是一段改造过程，不是独立验证过的完整网络框架。教程使用Owner检查、NetworkVariable与ServerRpc/ClientRpc，不能据此推断已经实现服务器权威判伤、断线恢复或完整延迟补偿。
+EP.151实现WorldAIManager/AI Spawn、NetworkObject生成与移除、活动AI追踪和ID查询。结尾作者明确说AI还不是工作状态，后续要改造AI，再同步Boss事件、雾门和Boss。当前播放列表到这里结束，故无法把这份列表称为完整联机闭环。
+
+四、必须成组理解的重构链
+移动：1/4/7 → 23与若干修复 → 136/137/138。
+动画：9/13/28 → 80 → 81/82 → 139。
+角色共享：24 → 43/56 → 71/72/81/82 → 96 → 109–115。
+动作：9/12/28/29/39/49/51/84–89 → 90–92 → 109–115 → 120/139。
+伤害：10/11/37 → 43/52/61/69/70/78/83 → 105/107/108 → 126/134/135。
+状态效果：75/76 → 126–128 → 130–135。
+数据标识：8/17/27 → 122–125 → 144/145/151。
+网络：141开始后，早期只面向本地角色的初始化、UI与调用路径需要重新审视。
+
+五、尚不能作为既有成果承诺的内容
+1. 全系列源码已编译、测试通过：未获得源码，不可声称。
+2. 原系列联机流程完成：EP.151结尾直接表明未完成。
+3. 所有教学示例都推广到每种武器/伤害/输入：作者多次只演示一种。
+4. 完整死亡—复活—篝火—敌人重置—世界保存循环：需要后续逐项验收。
+5. 可发布的关卡、内容量、设置、输入重绑定、性能、构建测试：不能从机制教程直接推出。
+6. “用了旧API”与“架构需要重整”是两个不同问题；后续必须分别核验。
+
+六、全文阅读后补充：真正影响学习路线的发现
+
+1. 原课并非零基础教材。
+介绍与早期章节多次表明需要Unity/C#基础。后期作者多次提醒：联机阶段是对已有项目的改造，没有Netcode基础容易只会抄代码。我们的课程必须补生命周期、引用与值、组件组合、事件、向量、四元数、物理与动画时序；这些是适配初学者新增的教学内容，不应冒充原视频已经讲全。
+
+2. 动作窗口是核心，而非动画名列表。
+开关伤害碰撞体、连击、无敌、可转身、可翻滚、精力消耗与处决结算分布在动画事件和脚本中。EP.23修复输入反复订阅；EP.92重整动作后，精力扣除直到EP.106才重新统一；EP.115结尾处决未造成实际伤害，作者指出缺少动画事件。后续设计必须明确状态进入、窗口开启、动作中断、退出清理及一次性消费。
+
+3. 共享代码确实逐渐形成，但没有自然变成清晰分层。
+Character系列共享基础、Player和AI派生、ItemAction资源、CharacterEffect资源是重要的演进成果。但角色Manager集中持有具体组件、多个模块直接读写公共标记、UI与数值计算相互调用仍普遍存在。不能将Manager数量、继承层数或使用ScriptableObject等同于可维护性。
+
+4. 多个“已经做过”的系统后来仍更换实现。
+EP.116把肢体碰撞体加入命中系统并做同一攻击去重；EP.117更改箭矢命中与挂载；EP.134–135改造伤害效果；EP.136替换主移动控制器；EP.138才修复改造后的AI root motion；EP.149仍需修复箭矢击中自己的多个碰撞体。教学应按依赖组织最终目标，同时解释为什么早期版本失效。
+
+5. 篝火与存档的实际覆盖范围有限。
+EP.104展示激活、特效、声音和提示，不能视为完整休息系统。EP.122–125覆盖单文件JSON、角色基本数据、已装备物品和拾取点状态；完整背包、耗材、法术及多角色菜单没有在这些章节全部实现。EP.141的New Game主要切场景，EP.146仍询问是否要补十角色存档菜单。完整死亡、复活、掉魂、回收魂、休息恢复、敌人刷新与世界持久化闭环应列为我们的新增交付内容。
+
+6. 同名功能也要核对实现深度。
+EP.101防具抗性先做显示，EP.132才接入毒抗性计算；EP.131附魔已改变伤害和特效但计时未运行，EP.132补定时调度；EP.133新中毒周期效果中的实际扣血仅以Debug.Log占位，不能据此承诺重构版中毒伤害完成。
+EP.138负重先累加护甲重量，并非完整武器/护甲负重；演示中轻/中共用翻滚，重/超重共用重翻滚。
+EP.139实际实现翻滚取消，移动取消仅说明可按相似方式扩展。
+EP.140电梯使用踩按钮的角色列表，不等于任意乘客进入平台均被稳健追踪的完整移动平台系统。
+
+7. 数据ID需要重新设计。
+EP.124用手工物品ID；EP.125区分物品定义ID与拾取点世界ID；EP.144改为按列表顺序给所有物品赋ID。两端使用相同列表可以匹配，但插入或重排会改变旧ID的含义，影响旧存档。我们的设计应保证物品定义与世界实例各有稳定身份，并验证重复、缺失和版本迁移。
+
+8. 联机最终状态与适用范围。
+EP.141使用NGO1.0.2、ParrelSync；EP.142主要通过本机克隆、调试开关断开并启动客户端验证连接，不是完整大厅/邀请/Relay服务。
+EP.143自己同步位置、动画参数和动作RPC；EP.144–145加入装备与晚加入刷新；EP.146–147攻击者发出伤害请求、受击者所有者处理数值，各端播放表现；EP.148修复其他玩家改变本地UI；EP.149–150处理弓箭状态和各端本地生成箭矢。
+这里没有提供完整的服务器权威战斗校验，也没有证明弱网下投射物、无敌窗口和碰撞的一致性。EP.147还修正了前一课把攻击者错误解析成受击者的问题。
+EP.151完成AI网络生成/销毁的基础，但作者明确说明AI还需要后续改造，并预告Boss与雾门同步。因此当前152条播放列表的终点不能作为完整可运行联机黑魂的保证。
+
+9. 口述技术说明也要核实。
+字幕中出现“Vector3不能序列化/不能发送”“List.Remove后留下空位置”等泛化说法，不能作为C#或Unity规则传授；后续会以官方文档及可运行小例子重新核验。口述未归一化方向点积用于角度判定、每帧固定值用于时间变化等实现，也需要在代码与测试中审查。没有源码或画面确认时，不把字幕歧义强行还原成确定代码。
+
+10. 下一轮讨论边界。
+全文梳理已经完成。接下来才结合学习者基础、单机/联机目标和投入时间，确定可交付范围，核验Unity及包版本，并按系统依赖编排教学。现代化不能机械地把每项工具换成最新包；Input System早在原课开头已使用，CharacterController与Rigidbody也是控制选择而非新旧替代关系。
+
+七、逐集来源索引
+下面编号是原作者EP编号，0为介绍，不是B站P编号。
+
+000  介绍：系列目标与先修要求
+来源：https://www.youtube.com/watch?v=HKMo3pczQyc
+本地字幕：transcripts/000.txt
+本轮阅读：全文阅读
+
+001  移动与输入
+来源：https://www.youtube.com/watch?v=LOC5GJ5rFFw
+本地字幕：transcripts/001.txt
+本轮阅读：全文阅读
+
+002  相机控制
+来源：https://www.youtube.com/watch?v=c1FYp1oOFIs
+本地字幕：transcripts/002.txt
+本轮阅读：已核对选段，尚未全文精读
+
+003  相机碰撞
+来源：https://www.youtube.com/watch?v=Don3lGSAF2A
+本地字幕：transcripts/003.txt
+本轮阅读：已核对选段，尚未全文精读
+
+004  翻滚与后撤
+来源：https://www.youtube.com/watch?v=RVWh-YAQElQ
+本地字幕：transcripts/004.txt
+本轮阅读：已核对选段，尚未全文精读
+
+005  冲刺
+来源：https://www.youtube.com/watch?v=gyqfmE_1aus
+本地字幕：transcripts/005.txt
+本轮阅读：已核对选段，尚未全文精读
+
+006  整理1：玩家调度与状态
+来源：https://www.youtube.com/watch?v=hoEreco1L-c
+本地字幕：transcripts/006.txt
+本轮阅读：已核对选段，尚未全文精读
+
+007  落地与坠落检测
+来源：https://www.youtube.com/watch?v=dJdmUgqgZjU
+本地字幕：transcripts/007.txt
+本轮阅读：全文阅读
+
+008  武器物品
+来源：https://www.youtube.com/watch?v=7IbW2dxxrf4
+本地字幕：transcripts/008.txt
+本轮阅读：已核对选段，尚未全文精读
+
+009  轻攻击与重攻击
+来源：https://www.youtube.com/watch?v=cOGep0Vlayk
+本地字幕：transcripts/009.txt
+本轮阅读：已核对选段，尚未全文精读
+
+010  生命与受伤
+来源：https://www.youtube.com/watch?v=iJSfBwC121c
+本地字幕：transcripts/010.txt
+本轮阅读：已核对选段，尚未全文精读
+
+011  武器命中伤害
+来源：https://www.youtube.com/watch?v=kU478xrj-R0
+本地字幕：transcripts/011.txt
+本轮阅读：已核对选段，尚未全文精读
+
+012  武器连击
+来源：https://www.youtube.com/watch?v=R6vtF4mpiOw
+本地字幕：transcripts/012.txt
+本轮阅读：已核对选段，尚未全文精读
+
+013  武器待机动画
+来源：https://www.youtube.com/watch?v=6JrjKrFavmY
+本地字幕：transcripts/013.txt
+本轮阅读：已核对选段，尚未全文精读
+
+014  快捷槽切换
+来源：https://www.youtube.com/watch?v=qC9TPzXdxyk
+本地字幕：transcripts/014.txt
+本轮阅读：已核对选段，尚未全文精读
+
+015  武器装备槽UI
+来源：https://www.youtube.com/watch?v=Xo8gKcu3yxw
+本地字幕：transcripts/015.txt
+本轮阅读：已核对选段，尚未全文精读
+
+016  攻击精力消耗
+来源：https://www.youtube.com/watch?v=K3--1PCTf_g
+本地字幕：transcripts/016.txt
+本轮阅读：已核对选段，尚未全文精读
+
+017  拾取物品
+来源：https://www.youtube.com/watch?v=Rva7zfW9NFw
+本地字幕：transcripts/017.txt
+本轮阅读：已核对选段，尚未全文精读
+
+018  交互提示UI
+来源：https://www.youtube.com/watch?v=SaSbwLs8WOo
+本地字幕：transcripts/018.txt
+本轮阅读：已核对选段，尚未全文精读
+
+019  跳跃
+来源：https://www.youtube.com/watch?v=cc9u4bNzYRg
+本地字幕：transcripts/019.txt
+本轮阅读：已核对选段，尚未全文精读
+
+020  背包界面
+来源：https://www.youtube.com/watch?v=0ZI1Si23XbE
+本地字幕：transcripts/020.txt
+本轮阅读：已核对选段，尚未全文精读
+
+021  背包格子UI
+来源：https://www.youtube.com/watch?v=l7yYL00dzIo
+本地字幕：transcripts/021.txt
+本轮阅读：已核对选段，尚未全文精读
+
+022  装备界面
+来源：https://www.youtube.com/watch?v=jFRI3hwQhOE
+本地字幕：transcripts/022.txt
+本轮阅读：已核对选段，尚未全文精读
+
+023  整理2：输入与相机问题
+来源：https://www.youtube.com/watch?v=iQ6IvTsSmY8
+本地字幕：transcripts/023.txt
+本轮阅读：已核对选段，尚未全文精读
+
+024  锁定1：目标检测
+来源：https://www.youtube.com/watch?v=r5SdldM0pKQ
+本地字幕：transcripts/024.txt
+本轮阅读：已核对选段，尚未全文精读
+
+025  锁定2：左右切换
+来源：https://www.youtube.com/watch?v=XOmXBO7a1RA
+本地字幕：transcripts/025.txt
+本轮阅读：已核对选段，尚未全文精读
+
+026  锁定3：朝向与侧移
+来源：https://www.youtube.com/watch?v=5SnhbiKsqoY
+本地字幕：transcripts/026.txt
+本轮阅读：已核对选段，尚未全文精读
+
+027  从背包装备武器
+来源：https://www.youtube.com/watch?v=R_0hcqRaLMk
+本地字幕：transcripts/027.txt
+本轮阅读：已核对选段，尚未全文精读
+
+028  双持握持切换
+来源：https://www.youtube.com/watch?v=TbHPMRDJpHE
+本地字幕：transcripts/028.txt
+本轮阅读：已核对选段，尚未全文精读
+
+029  双手攻击与背部挂点
+来源：https://www.youtube.com/watch?v=EDFfiCuWdzw
+本地字幕：transcripts/029.txt
+本轮阅读：已核对选段，尚未全文精读
+
+030  敌人视野检测
+来源：https://www.youtube.com/watch?v=DPtfgQvUlEQ
+本地字幕：transcripts/030.txt
+本轮阅读：已核对选段，尚未全文精读
+
+031  敌人移动与寻路
+来源：https://www.youtube.com/watch?v=rGIxCB3MKtI
+本地字幕：transcripts/031.txt
+本轮阅读：已核对选段，尚未全文精读
+
+032  敌人攻击
+来源：https://www.youtube.com/watch?v=XdSNG6FWq8A
+本地字幕：transcripts/032.txt
+本轮阅读：已核对选段，尚未全文精读
+
+033  AI状态机1
+来源：https://www.youtube.com/watch?v=X7TPjtsdqhg
+本地字幕：transcripts/033.txt
+本轮阅读：已核对选段，尚未全文精读
+
+034  AI状态机2
+来源：https://www.youtube.com/watch?v=g43lohNVF9M
+本地字幕：transcripts/034.txt
+本轮阅读：已核对选段，尚未全文精读
+
+035  伏击与休眠状态
+来源：https://www.youtube.com/watch?v=b4SXvUHTTig
+本地字幕：transcripts/035.txt
+本轮阅读：已核对选段，尚未全文精读
+
+036  整理3：AI问题
+来源：https://www.youtube.com/watch?v=wlTcjmVdF8g
+本地字幕：transcripts/036.txt
+本轮阅读：已核对选段，尚未全文精读
+
+037  敌人伤害与玩家死亡
+来源：https://www.youtube.com/watch?v=ZpqaUmeVXM0
+本地字幕：transcripts/037.txt
+本轮阅读：已核对选段，尚未全文精读
+
+038  翻滚无敌与精力恢复
+来源：https://www.youtube.com/watch?v=vHxcJihYXhc
+本地字幕：transcripts/038.txt
+本轮阅读：已核对选段，尚未全文精读
+
+039  施法基础
+来源：https://www.youtube.com/watch?v=ePjsgMPu6VQ
+本地字幕：transcripts/039.txt
+本轮阅读：已核对选段，尚未全文精读
+
+040  治疗法术
+来源：https://www.youtube.com/watch?v=CaB4gjFUn10
+本地字幕：transcripts/040.txt
+本轮阅读：已核对选段，尚未全文精读
+
+041  专注值FP
+来源：https://www.youtube.com/watch?v=BZFbIZ3AGao
+本地字幕：transcripts/041.txt
+本轮阅读：已核对选段，尚未全文精读
+
+042  背刺
+来源：https://www.youtube.com/watch?v=W4MxiwfTK0U
+本地字幕：transcripts/042.txt
+本轮阅读：已核对选段，尚未全文精读
+
+043  动画时点结算处决伤害
+来源：https://www.youtube.com/watch?v=fRD0_Xoo_Q8
+本地字幕：transcripts/043.txt
+本轮阅读：已核对选段，尚未全文精读
+
+044  攻击中转向
+来源：https://www.youtube.com/watch?v=64jKXrxp9KA
+本地字幕：transcripts/044.txt
+本轮阅读：已核对选段，尚未全文精读
+
+045  精力限制行动
+来源：https://www.youtube.com/watch?v=nLhCa_17fHQ
+本地字幕：transcripts/045.txt
+本轮阅读：已核对选段，尚未全文精读
+
+046  宝箱交互
+来源：https://www.youtube.com/watch?v=r7opu5SIEIo
+本地字幕：transcripts/046.txt
+本轮阅读：已核对选段，尚未全文精读
+
+047  魂与击杀奖励
+来源：https://www.youtube.com/watch?v=1VLrPFZHkhU
+本地字幕：transcripts/047.txt
+本轮阅读：已核对选段，尚未全文精读
+
+048  处决反击Riposte
+来源：https://www.youtube.com/watch?v=bJ3MHKcCGDc
+本地字幕：transcripts/048.txt
+本轮阅读：已核对选段，尚未全文精读
+
+049  弹反Parry
+来源：https://www.youtube.com/watch?v=2sO84xv82w4
+本地字幕：transcripts/049.txt
+本轮阅读：已核对选段，尚未全文精读
+
+050  AI连击1
+来源：https://www.youtube.com/watch?v=c-KCPXqo4Q4
+本地字幕：transcripts/050.txt
+本轮阅读：已核对选段，尚未全文精读
+
+051  格挡1
+来源：https://www.youtube.com/watch?v=OSQjFVliVD4
+本地字幕：transcripts/051.txt
+本轮阅读：已核对选段，尚未全文精读
+
+052  格挡2
+来源：https://www.youtube.com/watch?v=wSE_QkLKHn4
+本地字幕：transcripts/052.txt
+本轮阅读：已核对选段，尚未全文精读
+
+053  AI连击2
+来源：https://www.youtube.com/watch?v=SH87d9utAmg
+本地字幕：transcripts/053.txt
+本轮阅读：已核对选段，尚未全文精读
+
+054  敌人血条
+来源：https://www.youtube.com/watch?v=UCiyOOfUxJQ
+本地字幕：transcripts/054.txt
+本轮阅读：已核对选段，尚未全文精读
+
+055  火球1
+来源：https://www.youtube.com/watch?v=ada5DdHsQTg
+本地字幕：transcripts/055.txt
+本轮阅读：已核对选段，尚未全文精读
+
+056  火球2
+来源：https://www.youtube.com/watch?v=Smi5j4tRiGM
+本地字幕：transcripts/056.txt
+本轮阅读：已核对选段，尚未全文精读
+
+057  喝原素瓶
+来源：https://www.youtube.com/watch?v=lx_WIy7QUGc
+本地字幕：transcripts/057.txt
+本轮阅读：已核对选段，尚未全文精读
+
+058  头部装备
+来源：https://www.youtube.com/watch?v=8J3IwtY-XWg
+本地字幕：transcripts/058.txt
+本轮阅读：已核对选段，尚未全文精读
+
+059  躯干装备
+来源：https://www.youtube.com/watch?v=ry5Rb9vb88w
+本地字幕：transcripts/059.txt
+本轮阅读：已核对选段，尚未全文精读
+
+060  腿部与手部装备
+来源：https://www.youtube.com/watch?v=QiZQkRmkuxY
+本地字幕：transcripts/060.txt
+本轮阅读：已核对选段，尚未全文精读
+
+061  伤害吸收
+来源：https://www.youtube.com/watch?v=DTGylmOGxPw
+本地字幕：transcripts/061.txt
+本轮阅读：已核对选段，尚未全文精读
+
+062  幻影墙
+来源：https://www.youtube.com/watch?v=37LJow8pJFg
+本地字幕：transcripts/062.txt
+本轮阅读：已核对选段，尚未全文精读
+
+063  AI转身
+来源：https://www.youtube.com/watch?v=QGkwY25d8sY
+本地字幕：transcripts/063.txt
+本轮阅读：已核对选段，尚未全文精读
+
+064  AI侧移
+来源：https://www.youtube.com/watch?v=1JZBvRNAvdU
+本地字幕：transcripts/064.txt
+本轮阅读：已核对选段，尚未全文精读
+
+065  Boss血条
+来源：https://www.youtube.com/watch?v=TYvcK5vcUT8
+本地字幕：transcripts/065.txt
+本轮阅读：已核对选段，尚未全文精读
+
+066  Boss战事件
+来源：https://www.youtube.com/watch?v=JXy8pzHy8_U
+本地字幕：transcripts/066.txt
+本轮阅读：已核对选段，尚未全文精读
+
+067  雾门
+来源：https://www.youtube.com/watch?v=Wvow4MNrcgA
+本地字幕：transcripts/067.txt
+本轮阅读：已核对选段，尚未全文精读
+
+068  Boss阶段
+来源：https://www.youtube.com/watch?v=B3UQT5f1o84
+本地字幕：transcripts/068.txt
+本轮阅读：已核对选段，尚未全文精读
+
+069  韧性1
+来源：https://www.youtube.com/watch?v=3PUaxISp9oo
+本地字幕：transcripts/069.txt
+本轮阅读：已核对选段，尚未全文精读
+
+070  韧性2
+来源：https://www.youtube.com/watch?v=__4iTm8NGnQ
+本地字幕：transcripts/070.txt
+本轮阅读：已核对选段，尚未全文精读
+
+071  整理4：玩家组件层级
+来源：https://www.youtube.com/watch?v=nJPHVTP5JQA
+本地字幕：transcripts/071.txt
+本轮阅读：已核对选段，尚未全文精读
+
+072  整理5：角色公共基类
+来源：https://www.youtube.com/watch?v=mchoa3IKffA
+本地字幕：transcripts/072.txt
+本轮阅读：已核对选段，尚未全文精读
+
+073  武器拖尾
+来源：https://www.youtube.com/watch?v=raivPEBxMhM
+本地字幕：transcripts/073.txt
+本轮阅读：已核对选段，尚未全文精读
+
+074  受击血液效果
+来源：https://www.youtube.com/watch?v=7asgBvIVcG0
+本地字幕：transcripts/074.txt
+本轮阅读：已核对选段，尚未全文精读
+
+075  中毒1
+来源：https://www.youtube.com/watch?v=_uMOD97kzP0
+本地字幕：transcripts/075.txt
+本轮阅读：已核对选段，尚未全文精读
+
+076  中毒2
+来源：https://www.youtube.com/watch?v=OFLDGJZ8D1I
+本地字幕：transcripts/076.txt
+本轮阅读：已核对选段，尚未全文精读
+
+077  火焰壶1
+来源：https://www.youtube.com/watch?v=5miIWYdm_AU
+本地字幕：transcripts/077.txt
+本轮阅读：已核对选段，尚未全文精读
+
+078  火焰壶2
+来源：https://www.youtube.com/watch?v=dkNCMZ-xdMI
+本地字幕：transcripts/078.txt
+本轮阅读：已核对选段，尚未全文精读
+
+079  友军伤害与阵营
+来源：https://www.youtube.com/watch?v=2-5GxpF-YTg
+本地字幕：transcripts/079.txt
+本轮阅读：已核对选段，尚未全文精读
+
+080  武器动画覆盖控制器
+来源：https://www.youtube.com/watch?v=1mh3nB9RzaI
+本地字幕：transcripts/080.txt
+本轮阅读：已核对选段，尚未全文精读
+
+081  双手动画绑定与IK
+来源：https://www.youtube.com/watch?v=Szi7qsAQMCY
+本地字幕：transcripts/081.txt
+本轮阅读：已核对选段，尚未全文精读
+
+082  整理6：IK及基类初始化
+来源：https://www.youtube.com/watch?v=V4h_mMV8q1g
+本地字幕：transcripts/082.txt
+本轮阅读：已核对选段，尚未全文精读
+
+083  方向性受击动画
+来源：https://www.youtube.com/watch?v=hPhjCvUisGY
+本地字幕：transcripts/083.txt
+本轮阅读：已核对选段，尚未全文精读
+
+084  弓箭1
+来源：https://www.youtube.com/watch?v=_9J8IkBgJXM
+本地字幕：transcripts/084.txt
+本轮阅读：已核对选段，尚未全文精读
+
+085  弓箭2
+来源：https://www.youtube.com/watch?v=urrwjy0V6PY
+本地字幕：transcripts/085.txt
+本轮阅读：已核对选段，尚未全文精读
+
+086  弓箭3
+来源：https://www.youtube.com/watch?v=QKY9WSeJNvY
+本地字幕：transcripts/086.txt
+本轮阅读：已核对选段，尚未全文精读
+
+087  奔跑攻击与跳跃攻击
+来源：https://www.youtube.com/watch?v=BzbidlVvx40
+本地字幕：transcripts/087.txt
+本轮阅读：已核对选段，尚未全文精读
+
+088  弓箭4：手动瞄准
+来源：https://www.youtube.com/watch?v=aF4TfSgX6Pg
+本地字幕：transcripts/088.txt
+本轮阅读：已核对选段，尚未全文精读
+
+089  箭矢表面穿入
+来源：https://www.youtube.com/watch?v=RtLgIsbOC4k
+本地字幕：transcripts/089.txt
+本轮阅读：已核对选段，尚未全文精读
+
+090  物品行为1
+来源：https://www.youtube.com/watch?v=89WqnicPbeE
+本地字幕：transcripts/090.txt
+本轮阅读：全文阅读
+
+091  物品行为2
+来源：https://www.youtube.com/watch?v=stMoeeK87oc
+本地字幕：transcripts/091.txt
+本轮阅读：已核对选段，尚未全文精读
+
+092  物品行为3
+来源：https://www.youtube.com/watch?v=fu1QtlVUJkM
+本地字幕：transcripts/092.txt
+本轮阅读：已核对选段，尚未全文精读
+
+093  升级1
+来源：https://www.youtube.com/watch?v=kZ6jDhfq7e0
+本地字幕：transcripts/093.txt
+本轮阅读：已核对选段，尚未全文精读
+
+094  升级2
+来源：https://www.youtube.com/watch?v=9Sl5c6_uf4M
+本地字幕：transcripts/094.txt
+本轮阅读：已核对选段，尚未全文精读
+
+095  升级3
+来源：https://www.youtube.com/watch?v=1BX3uEytcjw
+本地字幕：transcripts/095.txt
+本轮阅读：已核对选段，尚未全文精读
+
+096  整理7：角色组件引用
+来源：https://www.youtube.com/watch?v=1D2_T-w4eKo
+本地字幕：transcripts/096.txt
+本轮阅读：已核对选段，尚未全文精读
+
+097  头盔装备UI
+来源：https://www.youtube.com/watch?v=SsGt-zVCs2s
+本地字幕：transcripts/097.txt
+本轮阅读：已核对选段，尚未全文精读
+
+098  其他防具装备UI
+来源：https://www.youtube.com/watch?v=dzQhuIoDH54
+本地字幕：transcripts/098.txt
+本轮阅读：已核对选段，尚未全文精读
+
+099  物品信息面板
+来源：https://www.youtube.com/watch?v=FNbIKFdKoSc
+本地字幕：transcripts/099.txt
+本轮阅读：已核对选段，尚未全文精读
+
+100  武器属性面板
+来源：https://www.youtube.com/watch?v=075NKW_E2PU
+本地字幕：transcripts/100.txt
+本轮阅读：已核对选段，尚未全文精读
+
+101  防具属性面板
+来源：https://www.youtube.com/watch?v=A052QWhERvY
+本地字幕：transcripts/101.txt
+本轮阅读：已核对选段，尚未全文精读
+
+102  蓄力攻击
+来源：https://www.youtube.com/watch?v=rKt5oRyCqMM
+本地字幕：transcripts/102.txt
+本轮阅读：已核对选段，尚未全文精读
+
+103  音效
+来源：https://www.youtube.com/watch?v=zR77d35RucY
+本地字幕：transcripts/103.txt
+本轮阅读：已核对选段，尚未全文精读
+
+104  篝火交互基础
+来源：https://www.youtube.com/watch?v=0sn69PJX4Os
+本地字幕：transcripts/104.txt
+本轮阅读：已核对选段，尚未全文精读
+
+105  攻击伤害倍率
+来源：https://www.youtube.com/watch?v=RNmWDNgbhl0
+本地字幕：transcripts/105.txt
+本轮阅读：已核对选段，尚未全文精读
+
+106  攻击精力倍率
+来源：https://www.youtube.com/watch?v=HzCDlu3DR7s
+本地字幕：transcripts/106.txt
+本轮阅读：已核对选段，尚未全文精读
+
+107  防御击破
+来源：https://www.youtube.com/watch?v=GXMl01AQyXo
+本地字幕：transcripts/107.txt
+本轮阅读：已核对选段，尚未全文精读
+
+108  整理8：战斗系统修复
+来源：https://www.youtube.com/watch?v=1Avt-KgPvQ8
+本地字幕：transcripts/108.txt
+本轮阅读：已核对选段，尚未全文精读
+
+109  进阶AI1
+来源：https://www.youtube.com/watch?v=tZoZg-iymYg
+本地字幕：transcripts/109.txt
+本轮阅读：已核对选段，尚未全文精读
+
+110  进阶AI2
+来源：https://www.youtube.com/watch?v=ISe0lgnt11c
+本地字幕：transcripts/110.txt
+本轮阅读：已核对选段，尚未全文精读
+
+111  进阶AI3
+来源：https://www.youtube.com/watch?v=VibXpiQO158
+本地字幕：transcripts/111.txt
+本轮阅读：已核对选段，尚未全文精读
+
+112  进阶AI4：剑盾
+来源：https://www.youtube.com/watch?v=7zS2R0MNLuE
+本地字幕：transcripts/112.txt
+本轮阅读：已核对选段，尚未全文精读
+
+113  进阶AI5：弓手
+来源：https://www.youtube.com/watch?v=EIiJC1hLhCM
+本地字幕：transcripts/113.txt
+本轮阅读：已核对选段，尚未全文精读
+
+114  进阶AI6：打断与背刺
+来源：https://www.youtube.com/watch?v=q0818V-S84I
+本地字幕：transcripts/114.txt
+本轮阅读：已核对选段，尚未全文精读
+
+115  进阶AI7：弹反与处决
+来源：https://www.youtube.com/watch?v=VYPqqtNfOL4
+本地字幕：transcripts/115.txt
+本轮阅读：已核对选段，尚未全文精读
+
+116  肢体受击判定
+来源：https://www.youtube.com/watch?v=-z_jshjo9oU
+本地字幕：transcripts/116.txt
+本轮阅读：已核对选段，尚未全文精读
+
+117  行为打磨
+来源：https://www.youtube.com/watch?v=Hv13RQcjEIU
+本地字幕：transcripts/117.txt
+本轮阅读：已核对选段，尚未全文精读
+
+118  友好幻影1
+来源：https://www.youtube.com/watch?v=uuNI9XrsMzU
+本地字幕：transcripts/118.txt
+本轮阅读：已核对选段，尚未全文精读
+
+119  友好幻影2
+来源：https://www.youtube.com/watch?v=TlWD5Z2MQCI
+本地字幕：transcripts/119.txt
+本轮阅读：已核对选段，尚未全文精读
+
+120  输入与行动缓冲
+来源：https://www.youtube.com/watch?v=PtaM180M_d0
+本地字幕：transcripts/120.txt
+本轮阅读：全文阅读
+
+121  进阶AI8：巡逻路径
+来源：https://www.youtube.com/watch?v=1TrY6Wb0z6c
+本地字幕：transcripts/121.txt
+本轮阅读：已核对选段，尚未全文精读
+
+122  存档1：JSON写入
+来源：https://www.youtube.com/watch?v=m8EM1ynQJT0
+本地字幕：transcripts/122.txt
+本轮阅读：已核对选段，尚未全文精读
+
+123  存档2：读取
+来源：https://www.youtube.com/watch?v=NRBt17-ZcRo
+本地字幕：transcripts/123.txt
+本轮阅读：已核对选段，尚未全文精读
+
+124  存档3：装备ID数据库
+来源：https://www.youtube.com/watch?v=hUIBpQ_uDRc
+本地字幕：transcripts/124.txt
+本轮阅读：已核对选段，尚未全文精读
+
+125  存档4：世界拾取状态
+来源：https://www.youtube.com/watch?v=lQuLAMaK7SA
+本地字幕：transcripts/125.txt
+本轮阅读：已核对选段，尚未全文精读
+
+126  角色效果1：伤害修正
+来源：https://www.youtube.com/watch?v=g4hIoo6Zpzc
+本地字幕：transcripts/126.txt
+本轮阅读：已核对选段，尚未全文精读
+
+127  角色效果2：效果分类
+来源：https://www.youtube.com/watch?v=xI-HNismE_4
+本地字幕：transcripts/127.txt
+本轮阅读：已核对选段，尚未全文精读
+
+128  戒指与静态效果
+来源：https://www.youtube.com/watch?v=dv08DRgczJY
+本地字幕：transcripts/128.txt
+本轮阅读：已核对选段，尚未全文精读
+
+129  血条伤害残影与数值
+来源：https://www.youtube.com/watch?v=7Z7luS6QrAE
+本地字幕：transcripts/129.txt
+本轮阅读：已核对选段，尚未全文精读
+
+130  武器附魔1
+来源：https://www.youtube.com/watch?v=FRDkfW0Yilo
+本地字幕：transcripts/130.txt
+本轮阅读：已核对选段，尚未全文精读
+
+131  武器附魔2
+来源：https://www.youtube.com/watch?v=g5oE2UhrePk
+本地字幕：transcripts/131.txt
+本轮阅读：已核对选段，尚未全文精读
+
+132  角色效果3：周期效果
+来源：https://www.youtube.com/watch?v=7DJLiPX9Xig
+本地字幕：transcripts/132.txt
+本轮阅读：已核对选段，尚未全文精读
+
+133  角色效果4：中毒接入
+来源：https://www.youtube.com/watch?v=OrM5Q6q3cH4
+本地字幕：transcripts/133.txt
+本轮阅读：已核对选段，尚未全文精读
+
+134  角色效果5：统一受伤
+来源：https://www.youtube.com/watch?v=Hq_BuwCuI1g
+本地字幕：transcripts/134.txt
+本轮阅读：已核对选段，尚未全文精读
+
+135  角色效果6：统一格挡伤害
+来源：https://www.youtube.com/watch?v=M7-GjyNF_bQ
+本地字幕：transcripts/135.txt
+本轮阅读：已核对选段，尚未全文精读
+
+136  改进移动1：CharacterController
+来源：https://www.youtube.com/watch?v=06RVjswVAtw
+本地字幕：transcripts/136.txt
+本轮阅读：全文阅读
+
+137  改进移动2：坠落与冲刺
+来源：https://www.youtube.com/watch?v=bnwKqXlNLDY
+本地字幕：transcripts/137.txt
+本轮阅读：已核对选段，尚未全文精读
+
+138  装备负重
+来源：https://www.youtube.com/watch?v=LD_RhYg0SYo
+本地字幕：transcripts/138.txt
+本轮阅读：已核对选段，尚未全文精读
+
+139  动画取消窗口
+来源：https://www.youtube.com/watch?v=MYeE2mOjEWs
+本地字幕：transcripts/139.txt
+本轮阅读：已核对选段，尚未全文精读
+
+140  升降梯
+来源：https://www.youtube.com/watch?v=b-go4MqL01M
+本地字幕：transcripts/140.txt
+本轮阅读：已核对选段，尚未全文精读
+
+141  Netcode改造1：启动与生成
+来源：https://www.youtube.com/watch?v=Vva8Kvc4kX4
+本地字幕：transcripts/141.txt
+本轮阅读：已核对选段，尚未全文精读
+
+142  Netcode改造2：连接与位置
+来源：https://www.youtube.com/watch?v=nlF2597q3TA
+本地字幕：transcripts/142.txt
+本轮阅读：已核对选段，尚未全文精读
+
+143  Netcode改造3：移动动画
+来源：https://www.youtube.com/watch?v=s5FkKEUeMk8
+本地字幕：transcripts/143.txt
+本轮阅读：已核对选段，尚未全文精读
+
+144  Netcode改造4：武器同步
+来源：https://www.youtube.com/watch?v=Bk7qv_oyI0s
+本地字幕：transcripts/144.txt
+本轮阅读：已核对选段，尚未全文精读
+
+145  Netcode改造5：防具同步
+来源：https://www.youtube.com/watch?v=1KgNqfCXKO4
+本地字幕：transcripts/145.txt
+本轮阅读：已核对选段，尚未全文精读
+
+146  Netcode改造6：伤害同步
+来源：https://www.youtube.com/watch?v=MfwUxKlKzu4
+本地字幕：transcripts/146.txt
+本轮阅读：已核对选段，尚未全文精读
+
+147  Netcode改造7：格挡伤害同步
+来源：https://www.youtube.com/watch?v=jh6aqzv7jew
+本地字幕：transcripts/147.txt
+本轮阅读：已核对选段，尚未全文精读
+
+148  Netcode改造8：本地UI所有权
+来源：https://www.youtube.com/watch?v=pdhEQfKXG04
+本地字幕：transcripts/148.txt
+本轮阅读：已核对选段，尚未全文精读
+
+149  Netcode改造9：弓箭状态
+来源：https://www.youtube.com/watch?v=MyKUXZhyhHg
+本地字幕：transcripts/149.txt
+本轮阅读：已核对选段，尚未全文精读
+
+150  Netcode改造10：发射同步
+来源：https://www.youtube.com/watch?v=S7ihT7S6Tg8
+本地字幕：transcripts/150.txt
+本轮阅读：已核对选段，尚未全文精读
+
+151  Netcode改造11：AI生成
+来源：https://www.youtube.com/watch?v=d4Av2XJg2sU
+本地字幕：transcripts/151.txt
+本轮阅读：全文阅读
