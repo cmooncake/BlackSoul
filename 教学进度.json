@@ -2,12 +2,12 @@
   "schema_version": 1,
   "document": "教学技术文档.txt",
   "document_version": "1.1",
-  "updated_date": "2026-11-26",
+  "updated_date": "2026-12-01",
   "objective": "Unity 2022.3.62f3c1 URP 完整单机类魂项目，联机作为可选扩展",
-  "editor_patch": "2022.3.62f3c1 selected; project_creation_pending",
-  "package_versions": "pending_2022.3_compatibility_validation",
-  "current_unit": "01",
-  "current_checkpoint": "指导创建3D（URP）工程：名称SoulsLearning，Location D:\\BlcakSoul；等待创建、工程版本和Console结果。",
+  "editor_patch": "2022.3.62f3c1 verified from ProjectVersion.txt",
+  "package_versions": "URP 14.0.12, Input System 1.19.0, Cinemachine 3.1.8 installed; Cinemachine follow runtime verified by user report",
+  "current_unit": "05",
+  "current_checkpoint": "单元05手柄配置与代码已实现并检查；用户暂无本机手柄，请求提交同步以便其他设备验证。已补SetGameplayEnabled(false)的LookStick显式清零；真实手柄和该修正运行验证待补。恢复教学时先收集跨设备手柄结果，再继续模型导入。",
   "teaching_policy": {
     "cycle": [
       "讲解",
@@ -23,7 +23,8 @@
       "能预测改动",
       "能独立完成变式",
       "必要运行验证有证据"
-    ]
+    ],
+    "learner_adaptation": "用户熟练编程和线性代数；跳过数学推导及重复数学验证，聚焦Unity API语义、生命周期、编辑器操作与游戏架构。"
   },
   "units": [
     {
@@ -49,50 +50,123 @@
     {
       "id": "01",
       "title": "环境、工程和版本管理",
-      "status": "learning",
+      "status": "mastered",
       "evidence": [
-        "正确说明不同项目可使用不同编辑器版本，并独立管理兼容包版本。用户确认尚未安装Unity 6.3。"
+        "正确说明不同项目可使用不同编辑器版本，并独立管理兼容包版本。用户确认尚未安装Unity 6.3。",
+        "用户确认工程已创建；读取ProjectVersion.txt核验编辑器2022.3.62f3c1，manifest.json核验URP14.0.12。",
+        "已由助手完成初始提交05a174c并验证远程main哈希一致；此事实不代表用户已经掌握Git操作。",
+        "用户报告Console无错误，Play后显示天空盒，LearningLab保存成功。",
+        "正确解释Scene观察视角不会改变Game摄像机画面；场景对象的位置变化需要保存场景。",
+        "用户预测并报告第三个Prefab实例Scale X为1，理解实例修改未自动写回Prefab资源。",
+        "用户正确区分场景保存对象布局与Prefab保存可复用对象定义。",
+        "用户澄清仅第一个实例发生局部缩放变化；报告资源Y修改后的观察符合预期，但未逐项提供三个实例完整向量。",
+        "正确选择Revert恢复实例误修改，并解释不应通过Apply修改所有共享实例的模板。",
+        "用户确认Revert Scale后实例为(1,2,1)，位置保持不变。",
+        "用户实际运行git status并正确区分保存文件与Git提交版本；识别未跟踪的场景、Prefab和.meta。",
+        "用户理解忽略Library不阻碍克隆恢复；补讲缓存重建包括资源导入及脚本编译。",
+        "用户独立创建提交4239ec2，包含LearningLab场景、Training_Cube Prefab及关联.meta。",
+        "正确解释commit记录暂存快照，add之后的工作区修改需要再次暂存。",
+        "正确解释未选入提交的URP设置和教学进度仍显示M并不代表提交失败。",
+        "用户完成受控场景恢复：Cube位置从(0,0,0)改为(2,0,0)，git restore后回到(0,0,0)。",
+        "正确区分Prefab Revert以Prefab资源值为依据、Git restore以指定版本为依据，并理解编辑器旧状态保存会覆盖磁盘恢复结果。",
+        "用户报告重新打开工程后对象位置与Prefab关联保留、Console无错误、Play正常。",
+        "用户理解Prefab资源引用依赖.meta中的GUID，原.meta丢失并重新生成可能导致引用失效。",
+        "用户报告Windows构建成功，关闭Unity后程序可独立启动并退出。",
+        "正确解释构建程序默认按构建列表第一个启用场景启动，而非编辑器当前场景。",
+        "正确说明Windows程序交付需包含exe、Data目录和相关运行库，不能仅发送exe。"
       ],
-      "misconceptions": [],
-      "artifacts": [],
-      "verification": "not_run",
-      "git_commit": null
+      "misconceptions": [
+        "已纠正并验证Prefab局部覆盖、资源更新与Revert方向。",
+        "Library重建不只是脚本编译，还包含资源导入缓存；已补充说明。",
+        "需纠正：正常升级Unity不会自动重新生成已有资源GUID；版本迁移造成的其他兼容性问题应与身份丢失区分。",
+        "已补讲：正常Unity升级通常保留.meta/GUID，版本兼容问题不能直接归因于GUID改变。"
+      ],
+      "artifacts": [
+        "SoulsLearning/ProjectSettings/ProjectVersion.txt",
+        "SoulsLearning/Packages/manifest.json",
+        "SoulsLearning/Packages/packages-lock.json",
+        ".gitignore",
+        ".gitattributes",
+        "README.txt"
+      ],
+      "verification": "configuration_files_verified; editor_reopen_and_standalone_execution_passed_by_user_report; git_and_prefab_exercises_passed",
+      "git_commit": "4239ec2"
     },
     {
       "id": "02",
       "title": "C# 与组件基础",
-      "status": "not_started",
-      "evidence": [],
-      "misconceptions": [],
-      "artifacts": [],
-      "verification": "not_run",
+      "status": "mastered",
+      "evidence": [
+        "用户正确判断仅有脚本文件不会产生组件生命周期；已补充区分类定义与组件实例。",
+        "已核验LifecycleProbe源码；用户报告进入Play时Awake/OnEnable/Start、禁用时OnDisable、重新启用时OnEnable、退出时OnDisable/OnDestroy，Start未重复执行。",
+        "用户报告死亡日志和监听通知各一次，监听时生命值为0；正确解释订阅退订配对。",
+        "已纠正public属性自动显示Inspector的误解；变式中正确区分private字段SerializeField和public属性的代码访问权限及Inspector可见性。",
+        "受伤调用、GetComponent自身查找范围、共享实例引用及Awake/Start初始化顺序均通过问答和用户实验报告。"
+      ],
+      "misconceptions": [
+        "已纠正：public属性不会因此自动出现在默认Inspector；C#访问权限与Unity序列化规则独立。"
+      ],
+      "artifacts": [
+        "SoulsLearning/Assets/Game/Tests/Learning/LifecycleProbe.cs",
+        "SoulsLearning/Assets/Game/Tests/Learning/LearningHealth.cs",
+        "SoulsLearning/Assets/Game/Tests/Learning/LearningDamageTester.cs",
+        "SoulsLearning/Assets/Game/Tests/Learning/LearningDeathListener.cs"
+      ],
+      "verification": "source_review_passed; runtime_results_passed_by_user_report; final_conceptual_assessment_passed",
       "git_commit": null
     },
     {
       "id": "03",
       "title": "向量、时间与输入",
-      "status": "not_started",
-      "evidence": [],
-      "misconceptions": [],
+      "status": "mastered",
+      "evidence": [
+        "用户正确说明Vector3.forward不随物体朝向变化，Start中的位移仅执行一次；已检查向量实验源码。",
+        "用户澄清负X为回复笔误；正确计算每帧2单位在30/60FPS下分别为每秒60/120单位，2单位每秒乘0.02秒为0.04单位。",
+        "已检查Update移动源码；用户报告转向后由Z改为X增加、禁用停止启用恢复，正确解释已有位移不再乘时间、双脚本位移叠加为每秒4单位。",
+        "已核验GamePlay/Move为Value Vector2、WASD 2DVector复合绑定、Attack为Button且绑定鼠标左键；用户报告Console无错误并正确解释动作绑定与战斗代码解耦。",
+        "已核验LearningInputReader订阅/退订、Map启停、缓存清零及Dispose实现；activeInputHandler=1。用户正确报告连续输入和单次Attack，理解缓存可能残留。",
+        "用户澄清物理输入仍存在并非新增攻击日志；正确区分退订单个监听者与Disable整个Action Map。",
+        "已核验Move performed/canceled成对订阅、回调缓存及LearningMovement Update消费实现；用户报告松开输入归零、禁用后无移动攻击。",
+        "用户正确解释保持输入缓存供每帧移动，确认只禁用LearningMovement仍有攻击日志；输入与移动职责分离验证通过。",
+        "用户报告Esc四项验证通过且Console无错误，包括恢复时保持W继续移动；正确解释Global保留恢复入口和禁用移动组件不能阻断攻击。",
+        "已核验LearningPauseController源码；用户报告面板/输入/timeScale切换和禁用清理均正常、Console无错误；正确解释timeScale不阻止输入、菜单动画使用unscaledDeltaTime及控制器不能随面板隐藏禁用。",
+        "帧率实验源码正确；用户提供30目标下实际30.5FPS/3.019秒/6.038单位与120目标下实际73.1FPS/3.011秒/6.022单位，平均速度均2.000；理解实验后恢复全局设置。"
+      ],
+      "misconceptions": [
+        "已澄清：Y正90度报告负X是回复笔误。",
+        "已通过计算题验证：Update调用频率不等于每秒速度，速度需乘时间步长换算位移。",
+        "已纠正：输入缓存保持持续意图供每帧消费，并非去抖动。"
+      ],
       "artifacts": [],
-      "verification": "not_run",
+      "verification": "source_reviews_passed; input_movement_pause_and_framerate_runtime_tests_passed_by_user_report; conceptual_assessment_passed",
       "git_commit": null
     },
     {
       "id": "04",
       "title": "角色 Motor 与地面运动",
-      "status": "not_started",
-      "evidence": [],
+      "status": "mastered",
+      "evidence": [
+        "已核验LearningCharactorMotor源码和MotorLab控制器尺寸；用户报告墙阻挡、沿墙滑动、无错误及高处不自动下落，正确解释直接Transform位移绕过控制器碰撞约束。",
+        "已核验重力整合、接地竖直速度处理及MinMoveDistance=0；用户报告正常及禁用输入时都能下落无异常，理解输入早退会中断重力、落地不处理竖直速度会积累大下落速度。",
+        "用户报告低台阶和30度坡道可通过、高障碍不可通过且无明显异常；Slope Limit改20的结果符合预测，磁盘已恢复45。用户指出Step Offset不足也是卡台阶候选原因。",
+        "已核验Move后接地变化日志代码；用户报告平台离开及落地True→False→True、正常落地，正确区分Sides与Below并使用位标志检查组合碰撞。"
+      ],
       "misconceptions": [],
       "artifacts": [],
-      "verification": "not_run",
+      "verification": "motor_source_review_passed; wall_gravity_steps_slopes_and_platform_fall_passed_by_user_report; conceptual_assessment_passed",
       "git_commit": null
     },
     {
       "id": "05",
       "title": "第三人称相机与模型导入",
-      "status": "not_started",
-      "evidence": [],
+      "status": "learning",
+      "evidence": [
+        "用户报告Cinemachine3.1.8安装无错误，镜头跟随及距离调整正常；正确区分目标、Cinemachine构图与真实Camera渲染，理解唯一位置控制权。",
+        "已核验相机相对Motor水平投影和LearningCameraLook执行顺序；用户报告移动、俯仰、碰撞、暂停正常，理解前后帧顺序风险；经补讲确认世界Y竖直与相机局部Z前向的区别。",
+        "已核验visualRoot和RotateTowards代码；用户报告转身/原地转镜头/暂停正常，理解CameraTarget与VisualRoot兄弟节点及角色前方来源。实际属性命名facingDirection（小写）暂沿用。",
+        "用户报告镜头遇墙收近、离开恢复、角色碰撞正常；正确区分相机查询过滤与角色碰撞，以及渲染网格与Collider检测职责。",
+        "已核验左摇杆Move、右肩Attack、右摇杆LookStick、Start菜单绑定以及鼠标/摇杆独立角度计算；用户暂无手柄，未完成设备验收。助手补上停用玩法时LookStick显式清零。"
+      ],
       "misconceptions": [],
       "artifacts": [],
       "verification": "not_run",
@@ -331,12 +405,8 @@
   ],
   "pending_questions": [
     {
-      "id": "create_01",
-      "prompt": "工程创建后是否成功打开？Console是否有红色错误？"
-    },
-    {
-      "id": "create_02",
-      "prompt": "3D与3D（URP）的主要区别，是能否制作3D游戏，还是预配置的渲染管线？"
+      "prompt": "在另一台设备按README使用MotorLab验证手柄：设备型号、编译状态、移动幅度、持续转向与回中、攻击、菜单隔离及键鼠回归结果是什么？",
+      "id": "cross_device_gamepad"
     }
   ],
   "change_log": [
@@ -355,6 +425,30 @@
     {
       "date": "2026-11-26",
       "change": "用户选择本机2022.3.62f3c1，文档升至1.1；给出URP工程创建参数，尚未创建或验收。"
+    },
+    {
+      "date": "2026-11-26",
+      "change": "恢复单元01；补记实际工程版本与初始Git同步证据，安排默认场景验证和另存LearningLab；不把助手代办记为用户掌握。"
+    },
+    {
+      "date": "2026-11-26",
+      "change": "根据用户实际操作报告和概念回答验收单元01；开始单元02的MonoBehaviour生命周期实验。"
+    },
+    {
+      "change": "单元02生命周期、组件引用、受伤与一次性死亡通知及序列化可见性验收通过；进入单元03空间与向量实验。",
+      "date": "2026-11-27"
+    },
+    {
+      "change": "单元03输入、移动、菜单暂停及不同实际帧率实验验收通过；进入单元04 CharacterController基础。",
+      "date": "2026-11-30"
+    },
+    {
+      "date": "2026-11-30",
+      "change": "单元04控制器碰撞、重力、地形通行与接地诊断通过；核验Cinemachine3.1.8兼容要求，进入单元05。"
+    },
+    {
+      "change": "用户请求跨设备验证前提交同步；检查手柄配置并补清理LookStick，更新README验证入口。真实手柄未验收。",
+      "date": "2026-12-01"
     }
   ]
 }

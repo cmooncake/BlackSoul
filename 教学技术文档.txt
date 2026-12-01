@@ -36,7 +36,7 @@ Unity 2022.3 单机类魂项目教学技术文档
 编辑器：Unity 2022.3.62f3c1（中国版），用户因 6.3 下载受阻，选择本机已有版本。使用 URP 模板，优先模板匹配的渲染管线版本。
 编程：C#，以 GameObject 和 MonoBehaviour 组件为主要场景组织方式，规则计算和数据结构尽可能使用普通 C# 类。
 输入：Input System。按 Gameplay、UI 等操作上下文启停 Action Map；镜头输入统一入口，避免输入脚本和相机组件同时消费同一轴造成重复旋转。
-相机：Cinemachine，具体主版本待核验 2022.3 兼容性并实机锁定；自己的 CameraDirector 决定模式与目标。教学使用所选包的命名空间与组件，不混用 2.x/3.x API。
+相机：选用 Cinemachine 3.1.8，2026-11-30 已核验官方安装文档支持 Unity 2022.3 LTS 及以后；本机安装、依赖解析与运行仍待验证。自己的 CameraDirector 决定模式与目标。教学使用 Unity.Cinemachine 命名空间与 CinemachineCamera 等 3.x 组件，不混用 2.x API。
 移动：UnityEngine.CharacterController，指内置 GameObject 组件，不是另一个基于 Entities 的 Character Controller 包。它不自动提供重力，需要自己管理。
 动画：Animator、Blend Tree、Avatar Mask、Animator Override Controller。Animation Rigging 用于局部 IK；先解决动作与位移，再添加 IK。
 导航：AI Navigation，使用 NavMeshSurface、NavMeshAgent 等完成烘焙与寻路。路径规划和实际移动的职责分开。
